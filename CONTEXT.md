@@ -27,41 +27,20 @@ dossier-competences/
 
 ## How to generate PDFs
 
-The `generate_pdf.py` script uses Playwright (headless Chromium) to:
-1. Load the live website (resume.fraillon.com / cv.fraillon.com)
-2. Apply DOM tweaks via JS injection:
-   - Remove bio paragraphs, replace with a one-sentence intro
-   - Remove footer
-   - Add email (vincent@q4o.com) to header
-   - Remove toggle buttons (dark mode, language)
-   - Remove "How?" / "Comment ?" expand buttons
-   - Compress spacing aggressively to fit on one A4 page
-   - Fix specific text (arrows → words, Cedrus description, remove LBO/ETP mentions)
-   - Force light mode
-3. Export to A4 PDF with scale=0.82
+`scripts/generate_cv_pdfs.py` uses ReportLab to generate both one-page A4 PDFs directly in `deploy/public/` and copies them to the repo root:
 
 ```bash
-pip install playwright --break-system-packages
-playwright install chromium
-python generate_pdf.py
+uv run --with reportlab python3 scripts/generate_cv_pdfs.py
 ```
-
-**Note**: The PDFs are generated from the LIVE site. If you change `App.jsx`, you need to rebuild + redeploy before regenerating PDFs, OR add DOM tweaks in the script to patch the content.
 
 ## How to build & deploy
 
-**Deployment is fully automatic via Cloudflare Pages.**
+**Important**: After the June 2026 Cloudflare account migration, `fraillon.com` lives on the **personal Cloudflare account** (`e895da33f6beb3b63d4f2b64d126fe67`).
 
-Push to `main` on GitHub → Cloudflare Pages auto-builds from `deploy/` and deploys to production. No CI workflow, no wrangler, no manual steps.
-
-Cloudflare Pages config:
-- **Project**: `resume-fraillon` on Cloudflare Pages
-- **GitHub repo**: `chiptuned/resume-fraillon`
-- **Build command**: `npm run build`
-- **Build output**: `dist`
-- **Root directory**: `deploy`
-- **Custom domains**: `cv.fraillon.com`, `resume.fraillon.com`
-- **Pages URL**: `resume-fraillon.pages.dev`
+- **Production (`cv.fraillon.com`, `resume.fraillon.com`, `resume-fraillon-bqp.pages.dev`)**: Direct Upload Pages project `resume-fraillon` on the personal Cloudflare account (`Git Provider: No`).
+  - Staging deploy: `wrangler pages deploy deploy/dist --project-name=resume-fraillon --branch=staging`
+  - Production deploy: `wrangler pages deploy deploy/dist --project-name=resume-fraillon --branch=main`
+- **Company mirror (`resume-fraillon.pages.dev`)**: GitHub-connected Cloudflare Pages project (`chiptuned/resume-fraillon`, `main` → `npm run build` in `deploy/` → `dist/`). Pushing to `origin main` updates this mirror.
 
 To test locally:
 ```bash
@@ -74,11 +53,11 @@ npm run build    # production build → dist/
 ## Key content decisions
 
 - **No long bio** in PDF — replaced with one-sentence intro
-- **Current experience**: Founder & Principal Engineer at q4o (company created May 2026, full-time activity since September 2026); VP Data Engineering at Isskar, October 2024–March 2026; Lead Data Engineer & Data Scientist at Theodo Data & AI, September 2022–May 2024.
+- **Current experience**: Founder at q4o (company created May 2026, full-time activity since September 2026); Lirone Solutions mission (2026, custom B2B CRM from scratch replacing legacy CRM, migrating all sales portfolios, with Generative AI capabilities — conversational assistant, syntheses, automated follow-ups); VP Data Engineering at Isskar, October 2024–March 2026; Lead Data Engineer at Theodo Data & AI, September 2022–May 2024 (ESN where missions were delivered and 10 Data Engineers coached).
+- **Temporary highlight stars (`★`)**: Currently set on Lirone Solutions, Colisée, and Carrefour (temporarily replacing the GAMBIT star).
+- **Client naming**: Use `Carrefour` (not `Carrefour Links`). Lirone Solutions is a caution client (no confidential client figures, no client employee names, no unverified metrics, no logo).
 - **Current positioning**: AI applications and production delivery, combining Python, C++, SQL, prompt design, product framing, team leadership, and Lean methods.
-- **Intro (EN)**: "I'm a data and AI engineer with 8+ years building production systems where data infrastructure, software, and applied AI meet. Since September 2026, I've been building q4o, a Paris-based data and AI studio focused on useful AI applications and production-grade data systems. Before q4o, I was VP Data Engineering at Isskar from October 2024 to March 2026."
-- **Intro (FR)**: "Ingénieur data et IA avec plus de 8 ans d'expérience, je construis des systèmes en production à la rencontre de l'infrastructure data, du logiciel et de l'IA appliquée. Depuis septembre 2026, je développe q4o, un studio parisien data et IA consacré aux applications IA utiles et aux systèmes data prêts pour la production. Auparavant, j'ai été VP Data Engineering chez Isskar d'octobre 2024 à mars 2026."
-- **Important**: Vincent was NOT VP Engineering at Theodo — he was VP Engineering at a different ESN (consultancy). Theodo was a separate earlier role.
+- **Important**: Vincent was NOT VP Engineering at Theodo — he was VP Data Engineering at Isskar (`10/2024–03/2026`). Theodo Data & AI (`09/2022–05/2024`) was an earlier Lead Data Engineer role.
 - **Cedrus description**: "Python engine generating PowerPoint reports from Power BI data" (not "Power BI → PowerPoint")
 - **Removed from descriptions**: "(LBO model)" from Colisée, "(5 months FTE)" / "(5 mois ETP)" from Saint-Gobain
 - **No footer** in PDF
